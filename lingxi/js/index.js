@@ -389,16 +389,36 @@ async function sendToAI(content) {
     const aiMessageContent = aiMessageDiv.querySelector('.message-content');
     aiMessageContent.innerHTML = '';
 
+    // 创建停止按钮并放在输入框内
     const stopBtn = document.createElement('button');
     stopBtn.className = 'stop-btn';
-    stopBtn.textContent = '停止';
+    stopBtn.innerHTML = '<i class="fas fa-stop"></i>';
+    stopBtn.title = '停止生成';
+    stopBtn.style.opacity = '0';
+    stopBtn.style.transform = 'scale(0.8)';
+    stopBtn.style.transition = 'all 0.3s ease';
+    const inputContainer = document.querySelector('.input-container');
+
     stopBtn.addEventListener('click', function () {
         isStreaming = false;
         if (controller) {
             controller.abort();
         }
     });
-    aiMessageDiv.appendChild(stopBtn);
+
+    // 隐藏发送按钮，显示停止按钮
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.style.opacity = '0';
+    sendBtn.style.transform = 'scale(0.8)';
+    sendBtn.style.transition = 'all 0.3s ease';
+    setTimeout(() => {
+        sendBtn.style.display = 'none';
+        inputContainer.appendChild(stopBtn);
+        setTimeout(() => {
+            stopBtn.style.opacity = '1';
+            stopBtn.style.transform = 'scale(1)';
+        }, 50);
+    }, 300);
 
     isStreaming = true;
     let fullResponse = '';
@@ -600,7 +620,21 @@ async function sendToAI(content) {
         }
     } finally {
         isStreaming = false;
-        stopBtn.remove();
+        // 淡出停止按钮
+        if (stopBtn) {
+            stopBtn.style.opacity = '0';
+            stopBtn.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                stopBtn.remove();
+                // 显示发送按钮
+                const sendBtn = document.getElementById('sendBtn');
+                sendBtn.style.display = 'flex';
+                setTimeout(() => {
+                    sendBtn.style.opacity = '1';
+                    sendBtn.style.transform = 'scale(1)';
+                }, 50);
+            }, 300);
+        }
         saveChatHistory();
     }
 }
@@ -677,8 +711,9 @@ function highlightCode() {
         // 高亮代码
         hljs.highlightBlock(block);
 
-        // 获取语言
-        const language = block.className.replace('hljs', '').trim() || 'plaintext';
+        // 获取语言，去掉 language- 前缀
+        let language = block.className.replace('hljs', '').trim() || 'plaintext';
+        language = language.replace(/^language-/, '');
 
         // 为pre标签添加data-language属性
         const pre = block.parentElement;
