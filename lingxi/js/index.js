@@ -6,6 +6,7 @@ let messageHistory = []; // 用于存储消息历史
 let currentImagePreview = null; // 存储当前预览的图片信息
 let isUserAtBottom = true; // 跟踪用户是否在底部
 let chatMessages = []; // 用于多轮对话的 messages 数组
+let isThinkingMode = false; // 思考模式状态
 
 // 初始化
 function init() {
@@ -130,6 +131,11 @@ function bindEvents() {
 
     // 清除按钮
     document.getElementById('clearBtn').addEventListener('click', clearChat);
+
+    // 思考模式开关
+    document.getElementById('thinkingModeToggle').addEventListener('change', function (e) {
+        isThinkingMode = e.target.checked;
+    });
 
     // 文件上传
     document.getElementById('fileInput').addEventListener('change', handleFileUpload);
@@ -396,6 +402,8 @@ async function sendToAI(content) {
 
     isStreaming = true;
     let fullResponse = '';
+    let thinkingContent = '';
+    let isAnswering = false;
 
     messageHistory.push({ type: 'ai', content: '' });
 
@@ -439,21 +447,36 @@ async function sendToAI(content) {
         requestMessages = [...chatMessages];
     }
 
+    // 创建思考内容容器
+    let thinkingContentDiv = null;
+    if (model === 'qwen-plus' && isThinkingMode) {
+        thinkingContentDiv = document.createElement('div');
+        thinkingContentDiv.className = 'thinking-content';
+        aiMessageContent.appendChild(thinkingContentDiv);
+    }
+
     try {
+        const requestBody = {
+            model: model,
+            messages: requestMessages,
+            stream: true,
+            stream_options: {
+                include_usage: true
+            }
+        };
+
+        // 只为 qwen-plus 开启思考模式
+        if (model === 'qwen-plus' && isThinkingMode) {
+            requestBody.enable_thinking = true;
+        }
+
         const response = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${apiKey}`
             },
-            body: JSON.stringify({
-                model: model,
-                messages: requestMessages,
-                stream: true,
-                stream_options: {
-                    include_usage: true
-                }
-            }),
+            body: JSON.stringify(requestBody),
             signal: controller.signal
         });
 
@@ -502,12 +525,27 @@ async function sendToAI(content) {
                         // 提取内容
                         if (parsedData.choices && parsedData.choices[0]) {
                             const delta = parsedData.choices[0].delta;
-                            if (delta && delta.content) {
+
+                            // 处理思考内容
+                            if (delta.reasoning_content !== undefined && delta.reasoning_content !== null) {
+                                if (!isAnswering && thinkingContentDiv) {
+                                    const reasoningChunk = delta.reasoning_content;
+                                    thinkingContent += reasoningChunk;
+                                    thinkingContentDiv.textContent = thinkingContent;
+                                    scrollToBottom();
+                                }
+                            }
+
+                            // 处理回复内容
+                            if (delta.content !== undefined && delta.content) {
+                                if (!isAnswering) {
+                                    isAnswering = true;
+                                }
                                 const contentChunk = delta.content;
                                 fullResponse += contentChunk;
 
                                 // 直接渲染Markdown
-                                aiMessageContent.innerHTML = marked.parse(fullResponse);
+                                aiMessageContent.innerHTML = (thinkingContentDiv ? thinkingContentDiv.outerHTML : '') + marked.parse(fullResponse);
                                 scrollToBottom();
                             }
                         }
@@ -525,7 +563,8 @@ async function sendToAI(content) {
         }
 
         if (fullResponse) {
-            aiMessageContent.innerHTML = marked.parse(fullResponse);
+            // 最终渲染，包含思考内容和回复内容
+            aiMessageContent.innerHTML = (thinkingContentDiv ? thinkingContentDiv.outerHTML : '') + marked.parse(fullResponse);
 
             const lastMessage = messageHistory[messageHistory.length - 1];
             if (lastMessage && lastMessage.type === 'ai') {

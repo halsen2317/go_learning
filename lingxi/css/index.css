@@ -454,9 +454,15 @@ body.dark .copy-btn:hover {
 /* 底部输入区 */
 .input-section {
     margin-top: 20px;
+    width: 100%;
+}
+
+.input-top {
     display: flex;
     align-items: center;
-    width: 100%;
+    justify-content: flex-start;
+    gap: 15px;
+    margin-bottom: 10px;
 }
 
 .clear-btn {
@@ -466,7 +472,6 @@ body.dark .copy-btn:hover {
     cursor: pointer;
     padding: 10px;
     border-radius: 50%;
-    margin-right: 10px;
     transition: all 0.3s ease;
 }
 
@@ -486,8 +491,60 @@ body.dark .clear-btn:hover {
     background-color: rgba(255, 255, 255, 0.1);
 }
 
+/* 思考模式开关 */
+.thinking-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 20px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+input:checked+.slider:before {
+    transform: translateX(20px);
+}
+
 .input-container {
-    flex: 1;
     display: flex;
     align-items: center;
     background-color: white;
@@ -727,6 +784,22 @@ body.dark .upload-btn:hover {
 
 .stop-btn:hover {
     background-color: #c0392b;
+}
+
+/* 思考内容样式 */
+.ai .thinking-content {
+    background-color: rgba(102, 126, 234, 0.1);
+    border-left: 3px solid #667eea;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-style: italic;
+    font-size: 14px;
+}
+
+body.dark .ai .thinking-content {
+    background-color: rgba(102, 126, 234, 0.2);
+    border-left: 3px solid #764ba2;
 }
 
 /* 滚动条样式 */

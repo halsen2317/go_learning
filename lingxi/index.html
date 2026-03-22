@@ -74,9 +74,18 @@
 
         <!-- 底部输入区 -->
         <div class="input-section">
-            <button class="clear-btn" id="clearBtn">
-                <i class="fas fa-trash"></i>
-            </button>
+            <div class="input-top">
+                <button class="clear-btn" id="clearBtn">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <div class="thinking-mode-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="thinkingModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>思考模式</span>
+                </div>
+            </div>
             <div class="input-container">
                 <textarea class="message-input" id="messageInput" placeholder="输入消息..." rows="1"></textarea>
                 <button class="upload-btn" id="uploadBtn">
