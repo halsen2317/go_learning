@@ -5,6 +5,7 @@ let sessionId = null;
 let messageHistory = []; // 用于存储消息历史
 let currentImagePreview = null; // 存储当前预览的图片信息
 let isUserAtBottom = true; // 跟踪用户是否在底部
+let chatMessages = []; // 用于多轮对话的 messages 数组
 
 // 初始化
 function init() {
@@ -400,12 +401,14 @@ async function sendToAI(content) {
 
     const controller = new AbortController();
 
-    // 解析消息内容，判断是否包含图片
     let model = 'qwen-plus';
     let messageContent = content;
 
     const imageMatch = content.match(/!\[(.*?)\]\((data:image\/[^)]+)\)/);
     const hasImage = !!imageMatch;
+
+    // 构建请求的消息数组
+    let requestMessages = [];
 
     if (hasImage) {
         model = 'qwen3.5-plus';
@@ -427,6 +430,13 @@ async function sendToAI(content) {
                 text: textContent
             });
         }
+
+        // 图片对话不使用多轮，只发送当前消息
+        requestMessages = [{ role: 'user', content: messageContent }];
+    } else {
+        // 纯文本对话使用多轮
+        chatMessages.push({ role: 'user', content: content });
+        requestMessages = [...chatMessages];
     }
 
     try {
@@ -438,12 +448,7 @@ async function sendToAI(content) {
             },
             body: JSON.stringify({
                 model: model,
-                messages: [
-                    {
-                        role: 'user',
-                        content: messageContent
-                    }
-                ],
+                messages: requestMessages,
                 stream: true,
                 stream_options: {
                     include_usage: true
@@ -527,6 +532,11 @@ async function sendToAI(content) {
                 lastMessage.content = fullResponse;
             }
 
+            // 纯文本对话时，将AI回复加入多轮对话上下文
+            if (!hasImage) {
+                chatMessages.push({ role: 'assistant', content: fullResponse });
+            }
+
             highlightCode();
             addCopyButtons();
             scrollToBottom();
@@ -543,6 +553,11 @@ async function sendToAI(content) {
         const lastMessage = messageHistory[messageHistory.length - 1];
         if (lastMessage && lastMessage.type === 'ai') {
             lastMessage.content = fullResponse || '已停止生成';
+        }
+
+        // 出错时，如果是纯文本对话，移除刚才添加的用户消息
+        if (!hasImage && chatMessages.length > 0 && chatMessages[chatMessages.length - 1].role === 'user') {
+            chatMessages.pop();
         }
     } finally {
         isStreaming = false;
@@ -605,6 +620,7 @@ function handleFileUpload(e) {
 // 清除对话
 function clearChat() {
     localStorage.removeItem('LINGXI_CHAT_HISTORY');
+    chatMessages = []; // 重置多轮对话上下文
     switchToWelcomeView();
 }
 
