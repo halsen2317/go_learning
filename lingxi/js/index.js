@@ -8,17 +8,37 @@ let isUserAtBottom = true; // 跟踪用户是否在底部
 
 // 初始化
 function init() {
-    // 设置初始主题
     setTheme(currentTheme);
 
-    // 绑定事件
     bindEvents();
 
-    // 检查API Key
     checkApiKey();
 
-    // 初始化页面状态
-    initPageState();
+    loadChatHistory();
+}
+
+// 保存聊天记录到 localStorage
+function saveChatHistory() {
+    localStorage.setItem('LINGXI_CHAT_HISTORY', JSON.stringify(messageHistory));
+}
+
+// 加载聊天记录
+function loadChatHistory() {
+    const savedHistory = localStorage.getItem('LINGXI_CHAT_HISTORY');
+    if (savedHistory) {
+        try {
+            messageHistory = JSON.parse(savedHistory);
+            if (messageHistory.length > 0) {
+                document.getElementById('welcomeSection').style.display = 'none';
+                document.getElementById('chatSection').style.display = 'block';
+                restoreChatHistory(messageHistory);
+                history.replaceState({ page: 'chat' }, '对话', '#chat');
+            }
+        } catch (e) {
+            console.error('加载聊天记录失败:', e);
+            messageHistory = [];
+        }
+    }
 }
 
 // 初始化页面状态
@@ -219,30 +239,25 @@ function updateSendButton() {
 
 // 发送消息
 function sendMessage(content) {
-    // 检查是否有图片预览
     let messageContent = content;
     if (currentImagePreview) {
-        // 如果有图片，将图片和文本组合
         messageContent = `![${currentImagePreview.name}](${currentImagePreview.url})${content ? '\n\n' + content : ''}`;
 
-        // 移除预览
         const existingPreview = document.querySelector('.image-preview-container');
         if (existingPreview) {
             existingPreview.remove();
         }
         currentImagePreview = null;
+        updateSendButton();
     }
 
-    // 切换到对话视图
     switchToChatView();
 
-    // 添加用户消息
     addMessage('user', messageContent);
+    messageHistory.push({ type: 'user', content: messageContent });
 
-    // 滚动到底部
     scrollToBottom();
 
-    // 发送到AI
     sendToAI(messageContent);
 }
 
@@ -363,27 +378,26 @@ async function sendToAI(content) {
         return;
     }
 
-    // 创建AI消息容器
     const aiMessageDiv = addMessage('ai', '');
     const aiMessageContent = aiMessageDiv.querySelector('.message-content');
-    aiMessageContent.innerHTML = ''; // 清空，准备接收流式数据
+    aiMessageContent.innerHTML = '';
 
-    // 创建停止按钮
     const stopBtn = document.createElement('button');
     stopBtn.className = 'stop-btn';
     stopBtn.textContent = '停止';
     stopBtn.addEventListener('click', function () {
         isStreaming = false;
         if (controller) {
-            controller.abort(); // 中止请求
+            controller.abort();
         }
     });
     aiMessageDiv.appendChild(stopBtn);
 
     isStreaming = true;
-    let fullResponse = ''; // 保存完整响应
+    let fullResponse = '';
 
-    // 创建AbortController用于中止请求
+    messageHistory.push({ type: 'ai', content: '' });
+
     const controller = new AbortController();
 
     // 解析消息内容，判断是否包含图片
@@ -505,11 +519,9 @@ async function sendToAI(content) {
             }
         }
 
-        // 流式传输完成，最后渲染Markdown
         if (fullResponse) {
             aiMessageContent.innerHTML = marked.parse(fullResponse);
 
-            // 更新消息历史
             const lastMessage = messageHistory[messageHistory.length - 1];
             if (lastMessage && lastMessage.type === 'ai') {
                 lastMessage.content = fullResponse;
@@ -527,9 +539,15 @@ async function sendToAI(content) {
             console.error('流式传输错误:', error);
             aiMessageContent.textContent = `错误: ${error.message}`;
         }
+
+        const lastMessage = messageHistory[messageHistory.length - 1];
+        if (lastMessage && lastMessage.type === 'ai') {
+            lastMessage.content = fullResponse || '已停止生成';
+        }
     } finally {
         isStreaming = false;
         stopBtn.remove();
+        saveChatHistory();
     }
 }
 
@@ -586,6 +604,7 @@ function handleFileUpload(e) {
 
 // 清除对话
 function clearChat() {
+    localStorage.removeItem('LINGXI_CHAT_HISTORY');
     switchToWelcomeView();
 }
 
@@ -636,7 +655,7 @@ function addCopyButtons() {
 // 恢复对话历史
 function restoreChatHistory(messages) {
     const chatMessages = document.getElementById('chatMessages');
-    chatMessages.innerHTML = ''; // 清空现有内容
+    chatMessages.innerHTML = '';
 
     messages.forEach(msg => {
         const messageDiv = document.createElement('div');
@@ -644,14 +663,40 @@ function restoreChatHistory(messages) {
 
         let messageContent = '';
         if (msg.type === 'user') {
-            messageContent = `
-                <div class="message-content">${msg.content}</div>
-                <div class="avatar">你</div>
-            `;
+            const imageMatch = msg.content.match(/!\[(.*?)\]\((data:image\/[^)]+)\)/);
+            if (imageMatch) {
+                const [, fileName, imageData] = imageMatch;
+                const textContent = msg.content.replace(/!\[.*?\]\(data:image\/[^)]+\)/, '').trim();
+
+                let innerContent = `
+                    <div class="image-message">
+                        <img src="${imageData}" alt="${fileName}" class="chat-image" onclick="openImageModal('${imageData}')">
+                        <div class="image-filename">${fileName}</div>
+                    </div>
+                `;
+
+                if (textContent) {
+                    innerContent += `<div class="text-message">${textContent}</div>`;
+                }
+
+                messageContent = `
+                    <div class="message-wrapper">
+                        <div class="message-content">${innerContent}</div>
+                        <div class="avatar">你</div>
+                    </div>
+                `;
+            } else {
+                messageContent = `
+                    <div class="message-wrapper">
+                        <div class="message-content">${msg.content}</div>
+                        <div class="avatar">你</div>
+                    </div>
+                `;
+            }
         } else {
             messageContent = `
                 <div class="avatar">AI</div>
-                <div class="message-content">${msg.content}</div>
+                <div class="message-content">${marked.parse(msg.content)}</div>
             `;
         }
 
@@ -659,7 +704,6 @@ function restoreChatHistory(messages) {
         chatMessages.appendChild(messageDiv);
     });
 
-    // 重新高亮代码和添加复制按钮
     highlightCode();
     addCopyButtons();
     scrollToBottom();
