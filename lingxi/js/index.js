@@ -83,7 +83,7 @@ function bindEvents() {
     document.getElementById('sendBtn').addEventListener('click', function () {
         const input = document.getElementById('messageInput');
         const content = input.value.trim();
-        if (content) {
+        if (content || currentImagePreview) {
             sendMessage(content);
             input.value = '';
             updateSendButton();
@@ -152,6 +152,7 @@ function showImagePreview(imageUrl, fileName) {
     cancelBtn.onclick = function () {
         previewContainer.remove();
         currentImagePreview = null;
+        updateSendButton();
     };
 
     // 组装预览
@@ -168,6 +169,8 @@ function showImagePreview(imageUrl, fileName) {
         url: imageUrl,
         name: fileName
     };
+
+    updateSendButton();
 }
 
 // 添加图片模态框功能
@@ -209,7 +212,7 @@ function openImageModal(imageSrc) {
 function updateSendButton() {
     const input = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
-    sendBtn.disabled = !input.value.trim();
+    sendBtn.disabled = !input.value.trim() && !currentImagePreview;
 }
 
 
@@ -288,30 +291,28 @@ function addMessage(type, content) {
     let messageContent = '';
     if (type === 'user') {
         // 检查是否包含图片
-        if (content.startsWith('![') && content.includes('](data:image/')) {
-            // 提取图片信息
-            const imageMatch = content.match(/!\[(.*?)\]\((data:image\/[^)]+)\)/);
-            if (imageMatch) {
-                const [, fileName, imageData] = imageMatch;
-                messageContent = `
-                    <div class="message-wrapper">
-                        <div class="message-content">
-                            <div class="image-message">
-                                <img src="${imageData}" alt="${fileName}" class="chat-image" onclick="openImageModal('${imageData}')">
-                                <div class="image-filename">${fileName}</div>
-                            </div>
-                        </div>
-                        <div class="avatar">你</div>
-                    </div>
-                `;
-            } else {
-                messageContent = `
-                    <div class="message-wrapper">
-                        <div class="message-content">${content}</div>
-                        <div class="avatar">你</div>
-                    </div>
-                `;
+        const imageMatch = content.match(/!\[(.*?)\]\((data:image\/[^)]+)\)/);
+        if (imageMatch) {
+            const [, fileName, imageData] = imageMatch;
+            const textContent = content.replace(/!\[.*?\]\(data:image\/[^)]+\)/, '').trim();
+
+            let innerContent = `
+                <div class="image-message">
+                    <img src="${imageData}" alt="${fileName}" class="chat-image" onclick="openImageModal('${imageData}')">
+                    <div class="image-filename">${fileName}</div>
+                </div>
+            `;
+
+            if (textContent) {
+                innerContent += `<div class="text-message">${textContent}</div>`;
             }
+
+            messageContent = `
+                <div class="message-wrapper">
+                    <div class="message-content">${innerContent}</div>
+                    <div class="avatar">你</div>
+                </div>
+            `;
         } else {
             messageContent = `
                 <div class="message-wrapper">
@@ -385,8 +386,36 @@ async function sendToAI(content) {
     // 创建AbortController用于中止请求
     const controller = new AbortController();
 
+    // 解析消息内容，判断是否包含图片
+    let model = 'qwen-plus';
+    let messageContent = content;
+
+    const imageMatch = content.match(/!\[(.*?)\]\((data:image\/[^)]+)\)/);
+    const hasImage = !!imageMatch;
+
+    if (hasImage) {
+        model = 'qwen3.5-plus';
+        const imageData = imageMatch[2];
+        const textContent = content.replace(/!\[.*?\]\(data:image\/[^)]+\)/, '').trim();
+
+        messageContent = [
+            {
+                type: 'image_url',
+                image_url: {
+                    url: imageData
+                }
+            }
+        ];
+
+        if (textContent) {
+            messageContent.push({
+                type: 'text',
+                text: textContent
+            });
+        }
+    }
+
     try {
-        // 流式传输的关键：设置stream: true
         const response = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -394,16 +423,16 @@ async function sendToAI(content) {
                 'Authorization': `Bearer ${apiKey}`
             },
             body: JSON.stringify({
-                model: 'qwen-plus',
+                model: model,
                 messages: [
                     {
                         role: 'user',
-                        content: content
+                        content: messageContent
                     }
                 ],
-                stream: true, // 启用流式传输
+                stream: true,
                 stream_options: {
-                    include_usage: true // 包含使用量信息（可选）
+                    include_usage: true
                 }
             }),
             signal: controller.signal
