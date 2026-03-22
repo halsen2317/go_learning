@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵犀AI</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github.min.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- 主题切换按钮 -->
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+
+        <!-- 首页欢迎区 -->
+        <div class="welcome-section" id="welcomeSection">
+            <h1 class="title">
+                <span class="gradient-text">灵犀AI</span>
+            </h1>
+            <p class="subtitle">智能助手，触手可及</p>
+
+            <!-- 快捷建议卡片 -->
+            <div class="suggestion-cards">
+                <div class="card" data-content="帮我写一篇关于人工智能的文章">
+                    <div class="card-icon blue">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>写文章</h3>
+                        <p>帮我写一篇关于人工智能的文章</p>
+                    </div>
+                </div>
+                <div class="card" data-content="如何学习前端开发？">
+                    <div class="card-icon green">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>学习建议</h3>
+                        <p>如何学习前端开发？</p>
+                    </div>
+                </div>
+                <div class="card" data-content="今天天气怎么样？">
+                    <div class="card-icon yellow">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>天气查询</h3>
+                        <p>今天天气怎么样？</p>
+                    </div>
+                </div>
+                <div class="card" data-content="帮我翻译一段英文">
+                    <div class="card-icon purple">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>翻译助手</h3>
+                        <p>帮我翻译一段英文</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 对话区域 -->
+        <div class="chat-section" id="chatSection">
+            <div class="chat-messages" id="chatMessages">
+                <!-- 对话消息将在这里动态添加 -->
+            </div>
+        </div>
+
+        <!-- 底部输入区 -->
+        <div class="input-section">
+            <button class="clear-btn" id="clearBtn">
+                <i class="fas fa-trash"></i>
+            </button>
+            <div class="input-container">
+                <textarea class="message-input" id="messageInput" placeholder="输入消息..." rows="1"></textarea>
+                <button class="upload-btn" id="uploadBtn">
+                    <i class="fas fa-image"></i>
+                    <input type="file" class="file-input" id="fileInput" accept="image/*">
+                </button>
+                <button class="send-btn" id="sendBtn" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script src="js/index.js"></script>
+</body>
+
+</html>
