@@ -141,11 +141,10 @@ function bindEvents() {
     document.getElementById('fileInput').addEventListener('change', handleFileUpload);
 
     // 聊天记录滚动事件
-    const chatMessages = document.getElementById('chatMessages');
-    chatMessages.addEventListener('scroll', function () {
+    window.addEventListener('scroll', function () {
         // 计算用户是否在底部（允许100px的误差）
         const tolerance = 100;
-        isUserAtBottom = (chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight) < tolerance;
+        isUserAtBottom = (document.body.scrollHeight - window.scrollY - window.innerHeight) < tolerance;
     });
 }
 
@@ -370,8 +369,8 @@ function addMessage(type, content) {
 function scrollToBottom() {
     // 只有当用户在底部时才滚动
     if (isUserAtBottom) {
-        const chatMessages = document.getElementById('chatMessages');
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+        // 滚动整个页面到底部
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
 }
 
