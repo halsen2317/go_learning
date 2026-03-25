@@ -189,10 +189,6 @@ body.dark .card-content p {
     margin: 0 auto;
 }
 
-body.dark .chat-messages {
-    /* 深色主题下不需要特殊背景 */
-}
-
 /* 消息样式 */
 .message {
     margin-bottom: 20px;
