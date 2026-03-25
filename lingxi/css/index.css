@@ -37,7 +37,7 @@ body.dark {
 
 /* 主题切换按钮 */
 .theme-toggle {
-    position: absolute;
+    position: fixed;
     top: 20px;
     right: 20px;
     background: none;
@@ -47,6 +47,7 @@ body.dark {
     padding: 10px;
     border-radius: 50%;
     transition: all 0.3s ease;
+    z-index: 1000;
 }
 
 body.light .theme-toggle {
