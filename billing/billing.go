@@ -20,8 +20,12 @@ func init() {
 	fmt.Println("系统初始化时间：", now.Format("2006-01-02 15:04:05"))
 }
 
-// 计算用电量
+// 根据用电量计算电费
 func CalculateUsage(usage float64) float64 {
+	if usage <= 0 {
+		return 0
+	}
+
 	var total float64 = 0
 	remaining := usage
 
@@ -54,24 +58,37 @@ func CalculateUsage(usage float64) float64 {
 	return total
 }
 
-// ApplyTimeFactor 根据时段调整电费
-// 参数 price: 原电费（阶梯计算后的结果）
-// 参数 timeStr: 时段字符串，格式如 "14:00"
-// 返回值: 调整后的电费
-func ApplyTimeFactor(price float64, timeStr string) float64 {
-	t, err := time.Parse("15:04", timeStr)
+// 计算当前时段总分钟数
+func getTotalMinutes(timeStr string) (int, error) {
+	var hour, minute int
+	n, err := fmt.Sscanf(timeStr, "%d:%d", &hour, &minute)
 	if err != nil {
-		// 解析失败，默认按低谷处理
-		return price
+		return 0, fmt.Errorf("时间格式错误")
+	}
+	if n != 2 {
+		return 0, fmt.Errorf("格式错误：应为 小时:分钟")
+	}
+	if hour < 0 || hour > 23 {
+		return 0, fmt.Errorf("小时超出范围")
+	}
+	if minute < 0 || minute > 59 {
+		return 0, fmt.Errorf("分钟超出范围")
+	}
+	return hour*60 + minute, nil
+}
+
+// 根据时段调整电费
+func ApplyTimeFactor(price float64, timeStr string) float64 {
+	minutes, err := getTotalMinutes(timeStr)
+	if err != nil {
+		return price // 解析失败返回原价
 	}
 
-	hour := t.Hour()
-
-	// 高峰 8:00-22:00
-	if hour > 8 && hour <= 22 {
+	// 8:00 = 480分钟，22:00 = 1320分钟
+	if minutes > 480 && minutes <= 1320 {
 		return price * 1.1
 	}
-	// 低谷 22:00-次日8:00
+
 	return price * 0.8
 }
 
@@ -86,7 +103,7 @@ func main() {
 			continue
 		}
 		if usage < 0 {
-			fmt.Println("时间格式错误，请使用 HH:MM 格式（如 14:00）")
+			fmt.Println("用电量不能为负数，请重新输入")
 			continue
 		}
 		break
@@ -104,17 +121,17 @@ func main() {
 		// 验证时间格式
 		_, parseErr := time.Parse("15:04", timeStr)
 		if parseErr != nil {
-			fmt.Println("用电量不能为负数，请重新输入")
+			fmt.Println("时间格式错误，请使用 HH:MM 格式（如 14:00）")
 			continue
 		}
 		break
 	}
 
-	// 3. 计算电费
+	// 计算电费
 	tieredPrice := CalculateUsage(usage)
 	finalPrice := ApplyTimeFactor(tieredPrice, timeStr)
 
-	// 4. 打印账单
+	// 打印账单
 	fmt.Println("1---账单明细---")
 	fmt.Printf("2 当前用电:%.2f度\n", usage)
 	fmt.Printf("3 当前时段:%s点\n", timeStr)
