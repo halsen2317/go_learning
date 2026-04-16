@@ -100,6 +100,9 @@ func main() {
 		_, err := fmt.Scanln(&usage)
 		if err != nil {
 			fmt.Println("输入无效，请重新输入。")
+			// 清空输入缓冲区
+			var discard string
+			fmt.Scanln(&discard)
 			continue
 		}
 		if usage < 0 {
