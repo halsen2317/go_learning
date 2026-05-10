@@ -1,5 +1,5 @@
 # 构建阶段
-FROM registry.cn-hangzhou.aliyuncs.com/docker-library/golang:1.21-alpine AS builder
+FROM docker.1ms.run/library/golang:1.21-alpine AS builder
 
 WORKDIR /app
 

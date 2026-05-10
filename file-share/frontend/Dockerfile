@@ -1,4 +1,4 @@
-FROM registry.cn-hangzhou.aliyuncs.com/docker-library/nginx:1.25-alpine
+FROM docker.1ms.run/library/nginx:alpine
 
 COPY index.html /usr/share/nginx/html/
 
