@@ -1,4 +1,4 @@
-FROM docker.1ms.run/library/nginx:alpine
+FROM nginx:alpine
 
 COPY index.html /usr/share/nginx/html/
 

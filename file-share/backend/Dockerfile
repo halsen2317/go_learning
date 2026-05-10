@@ -1,9 +1,13 @@
 # 构建阶段
-FROM docker.1ms.run/library/golang:1.21-alpine AS builder
+FROM golang:1.21-alpine AS builder
 
 WORKDIR /app
 
+# 添加这一行：配置 Go 模块代理为国内镜像
+ENV GOPROXY=https://goproxy.cn,https://goproxy.io,direct
+
 COPY go.mod go.sum ./
+
 RUN go mod download
 
 COPY . .
