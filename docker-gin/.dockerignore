@@ -1,0 +1,12 @@
+**/node_modules/
+**/vendor/
+**/.git/
+**/dist/
+**/.vscode/
+**/.idea/
+**/*.md
+**/.env.local
+**/*.log
+.gitignore
+.dockerignore
+docker-compose.override.yml

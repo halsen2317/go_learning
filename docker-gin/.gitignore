@@ -1,0 +1,25 @@
+# Dependencies
+backend/vendor/
+frontend/node_modules/
+
+# Build output
+backend/server
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment (keep .env as template, but ignore local overrides)
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Docker
+docker-compose.override.yml
