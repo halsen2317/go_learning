@@ -7,6 +7,9 @@
 **/*.md
 **/.env.local
 **/*.log
+# 文档
+docs/
+*.md
 .gitignore
 .dockerignore
 docker-compose.override.yml
