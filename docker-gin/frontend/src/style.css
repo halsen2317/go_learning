@@ -1,0 +1,234 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f5f7fa;
+  color: #333;
+  min-height: 100vh;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: #409eff;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: #337ecc;
+}
+
+.btn-danger {
+  background-color: #f56c6c;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background-color: #e04040;
+}
+
+.btn-success {
+  background-color: #67c23a;
+  color: #fff;
+}
+
+.btn-success:hover {
+  background-color: #529b2e;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input:focus {
+  border-color: #409eff;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  font-size: 14px;
+  color: #606266;
+}
+
+select.input {
+  cursor: pointer;
+}
+
+.navbar {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar .brand {
+  font-size: 18px;
+  font-weight: 600;
+  color: #409eff;
+}
+
+.navbar .nav-links {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.navbar .nav-links a {
+  text-decoration: none;
+  color: #606266;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.navbar .nav-links a:hover,
+.navbar .nav-links a.router-link-active {
+  color: #409eff;
+  background: #ecf5ff;
+}
+
+.error-msg {
+  color: #f56c6c;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.success-msg {
+  color: #67c23a;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #909399;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 6px 16px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pagination button:hover {
+  color: #409eff;
+  border-color: #409eff;
+}
+
+.pagination button:disabled {
+  color: #c0c4cc;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  font-size: 13px;
+  color: #606266;
+}
+
+.word-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.word-card .word-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.word-card .word-meta {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 4px;
+}
+
+.word-card .word-meaning {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #606266;
+}
+
+.word-card .word-examples {
+  margin-top: 8px;
+  padding-left: 20px;
+}
+
+.word-card .word-examples li {
+  font-size: 14px;
+  color: #909399;
+  margin-top: 4px;
+}
+
+.result-box {
+  background: #f0f9ff;
+  border: 1px solid #b3d8ff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 16px;
+}
