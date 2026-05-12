@@ -10,27 +10,28 @@
       </div>
 
       <div v-else>
-        <div class="word-card" v-for="item in words" :key="item.id">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-            <div>
-              <div class="word-title">{{ item.word }}</div>
-              <div class="word-meta">
-                AI: {{ item.ai_provider === 'deepseek' ? 'DeepSeek' : '通义千问' }}
-                | {{ formatDate(item.created_at) }}
+        <div class="word-grid">
+          <div class="word-card" v-for="item in words" :key="item.id">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <div class="word-title">{{ item.word }}</div>
+                <div class="word-meta">
+                  AI: {{ item.ai_provider === 'deepseek' ? 'DeepSeek' : '通义千问' }}
+                  | {{ formatDate(item.created_at) }}
+                </div>
               </div>
+              <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px;" @click="handleDelete(item)">
+                删除
+              </button>
             </div>
-            <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px;" @click="handleDelete(item)">
-              删除
-            </button>
+            <div class="word-meaning">
+              <strong>释义：</strong>{{ item.meaning }}
+            </div>
+            <ul class="word-examples">
+              <li v-for="(ex, idx) in parseExamples(item.examples)" :key="idx">{{ ex }}</li>
+            </ul>
           </div>
-          <div class="word-meaning">
-            <strong>释义：</strong>{{ item.meaning }}
-          </div>
-          <ul class="word-examples">
-            <li v-for="(ex, idx) in parseExamples(item.examples)" :key="idx">{{ ex }}</li>
-          </ul>
         </div>
-
         <div class="pagination" v-if="total > 0">
           <button :disabled="page <= 1" @click="changePage(page - 1)">上一页</button>
           <span>第 {{ page }} / {{ totalPages }} 页（共 {{ total }} 条）</span>
