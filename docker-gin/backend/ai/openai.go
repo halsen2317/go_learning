@@ -30,8 +30,9 @@ func NewOpenAIProvider(name, apiKey, baseURL, model string) Provider {
 }
 
 type chatRequest struct {
-	Model    string    `json:"model"`
-	Messages []message `json:"messages"`
+	Model     string    `json:"model"`
+	Messages  []message `json:"messages"`
+	MaxTokens int       `json:"max_tokens"`
 }
 
 type message struct {
@@ -56,7 +57,8 @@ func (p *openAIProvider) QueryWord(word string) (*WordResult, error) {
 {"word":"<the word>","meaning":"<Chinese definition>","examples":["<English sentence 1>","<English sentence 2>","<English sentence 3>"]}`
 
 	reqBody := chatRequest{
-		Model: p.model,
+		Model:     p.model,
+		MaxTokens: 512,
 		Messages: []message{
 			{Role: "system", Content: systemPrompt},
 			{Role: "user", Content: word},
@@ -102,12 +104,35 @@ func (p *openAIProvider) QueryWord(word string) (*WordResult, error) {
 
 	content := cleanJSON(chatResp.Choices[0].Message.Content)
 
-	var result WordResult
-	if err := json.Unmarshal([]byte(content), &result); err != nil {
+	result, err := parseWithRepair(content)
+	if err != nil {
 		return nil, fmt.Errorf("parse AI output: %w, content: %s", err, content)
 	}
 
-	return &result, nil
+	return result, nil
+}
+
+func parseWithRepair(content string) (*WordResult, error) {
+	var result WordResult
+	if err := json.Unmarshal([]byte(content), &result); err == nil {
+		return &result, nil
+	}
+
+	repairs := []string{
+		content + "}",
+		content + "]",
+		content + "}]",
+		content + `"]}`,
+		content + `"}]}`,
+	}
+	for _, r := range repairs {
+		var res WordResult
+		if json.Unmarshal([]byte(r), &res) == nil {
+			return &res, nil
+		}
+	}
+
+	return nil, fmt.Errorf("unable to parse or repair JSON")
 }
 
 func cleanJSON(s string) string {
