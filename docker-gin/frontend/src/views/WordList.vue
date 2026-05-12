@@ -55,7 +55,7 @@ export default {
     return {
       words: [],
       page: 1,
-      pageSize: 10,
+      pageSize: 6,
       total: 0,
       loading: false,
     }
