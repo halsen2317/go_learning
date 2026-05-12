@@ -19,15 +19,24 @@
 <script>
 export default {
   name: 'App',
-  computed: {
-    isLoggedIn() {
-      return !!localStorage.getItem('token')
+  data() {
+    return {
+      isLoggedIn: false,
+    }
+  },
+  watch: {
+    $route: {
+      handler() {
+        this.isLoggedIn = !!localStorage.getItem('token')
+      },
+      immediate: true,
     },
   },
   methods: {
     logout() {
       localStorage.removeItem('token')
       localStorage.removeItem('username')
+      this.isLoggedIn = false
       this.$router.push('/login')
     },
   },
