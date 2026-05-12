@@ -29,10 +29,10 @@ services:
       DB_PASSWORD: 123456
       DB_NAME: word_learning
       JWT_SECRET: change-me-to-a-random-secret-key
-      DEEPSEEK_API_KEY: sk-your-deepseek-api-key
+      DEEPSEEK_API_KEY: sk-your-deepseek-key
       DEEPSEEK_BASE_URL: https://api.deepseek.com
       DEEPSEEK_MODEL: deepseek-chat
-      QWEN_API_KEY: sk-your-qwen-api-key
+      QWEN_API_KEY: sk-your-qwen-key
       QWEN_BASE_URL: https://dashscope.aliyuncs.com/compatible-mode/v1
       QWEN_MODEL: qwen-turbo
       SERVER_PORT: 8080
