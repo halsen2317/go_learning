@@ -25,7 +25,7 @@ type registerReq struct {
 func (ctr *AuthController) Register(c *gin.Context) {
 	var req registerReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.Error(c, http.StatusBadRequest, "username and password required")
+		utils.Error(c, http.StatusBadRequest, "用户名和密码不能为空")
 		return
 	}
 	user, err := ctr.authSvc.Register(req.Username, req.Password)
@@ -44,7 +44,7 @@ type loginReq struct {
 func (ctr *AuthController) Login(c *gin.Context) {
 	var req loginReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.Error(c, http.StatusBadRequest, "username and password required")
+		utils.Error(c, http.StatusBadRequest, "用户名和密码不能为空")
 		return
 	}
 	token, user, err := ctr.authSvc.Login(req.Username, req.Password)

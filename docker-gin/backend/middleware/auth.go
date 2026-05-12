@@ -13,14 +13,14 @@ func Auth(cfg *config.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		auth := c.GetHeader("Authorization")
 		if auth == "" || !strings.HasPrefix(auth, "Bearer ") {
-			utils.Error(c, 401, "unauthorized")
+			utils.Error(c, 401, "未授权，请先登录")
 			c.Abort()
 			return
 		}
 		token := strings.TrimPrefix(auth, "Bearer ")
 		claims, err := utils.ParseToken(cfg.JWTSecret, token)
 		if err != nil {
-			utils.Error(c, 401, "invalid or expired token")
+			utils.Error(c, 401, "登录已过期，请重新登录")
 			c.Abort()
 			return
 		}

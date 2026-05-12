@@ -26,14 +26,14 @@ type queryWordReq struct {
 func (ctr *WordController) QueryWord(c *gin.Context) {
 	var req queryWordReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.Error(c, http.StatusBadRequest, "word and ai_provider required")
+		utils.Error(c, http.StatusBadRequest, "单词和AI供应商不能为空")
 		return
 	}
 
 	userID := c.GetUint("user_id")
 	result, saved, err := ctr.wordSvc.QueryWord(userID, req.Word, req.AIProvider)
 	if err != nil {
-		utils.Error(c, http.StatusInternalServerError, "AI query failed: "+err.Error())
+		utils.Error(c, http.StatusInternalServerError, "AI查询失败: "+err.Error())
 		return
 	}
 
@@ -55,7 +55,7 @@ type saveWordReq struct {
 func (ctr *WordController) SaveWord(c *gin.Context) {
 	var req saveWordReq
 	if err := c.ShouldBindJSON(&req); err != nil {
-		utils.Error(c, http.StatusBadRequest, "invalid request body")
+		utils.Error(c, http.StatusBadRequest, "请求参数不完整")
 		return
 	}
 
@@ -93,7 +93,7 @@ func (ctr *WordController) ListWords(c *gin.Context) {
 func (ctr *WordController) DeleteWord(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
 	if err != nil {
-		utils.Error(c, http.StatusBadRequest, "invalid id")
+		utils.Error(c, http.StatusBadRequest, "无效的单词ID")
 		return
 	}
 

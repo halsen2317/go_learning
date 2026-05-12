@@ -21,15 +21,15 @@ func NewAuthService(userRepo *repository.UserRepo, jwtSecret string) *AuthServic
 
 func (s *AuthService) Register(username, password string) (*model.User, error) {
 	if username == "" || password == "" {
-		return nil, errors.New("username and password required")
+		return nil, errors.New("用户名和密码不能为空")
 	}
 	if len(password) < 6 {
-		return nil, errors.New("password must be at least 6 characters")
+		return nil, errors.New("密码至少需要6位")
 	}
 
 	existing, _ := s.userRepo.FindByUsername(username)
 	if existing != nil {
-		return nil, errors.New("username already exists")
+		return nil, errors.New("用户名已存在")
 	}
 
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
@@ -50,11 +50,11 @@ func (s *AuthService) Register(username, password string) (*model.User, error) {
 func (s *AuthService) Login(username, password string) (string, *model.User, error) {
 	user, err := s.userRepo.FindByUsername(username)
 	if err != nil {
-		return "", nil, errors.New("invalid username or password")
+		return "", nil, errors.New("用户名或密码错误")
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
-		return "", nil, errors.New("invalid username or password")
+		return "", nil, errors.New("用户名或密码错误")
 	}
 
 	token, err := utils.GenerateToken(s.jwtSecret, user.ID, user.Username)

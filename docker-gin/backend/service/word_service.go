@@ -39,7 +39,7 @@ func (s *WordService) QueryWord(userID uint, word, provider string) (*ai.WordRes
 
 func (s *WordService) SaveWord(userID uint, word, meaning string, examples []string, aiProvider string) (*model.Word, error) {
 	if word == "" || meaning == "" {
-		return nil, errors.New("word and meaning required")
+		return nil, errors.New("单词和释义不能为空")
 	}
 
 	examplesJSON, err := json.Marshal(examples)

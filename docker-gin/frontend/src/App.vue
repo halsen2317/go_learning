@@ -5,7 +5,11 @@
       <div class="nav-links" v-if="isLoggedIn">
         <router-link to="/query">单词查询</router-link>
         <router-link to="/words">我的单词本</router-link>
-        <a href="#" @click.prevent="logout">退出登录</a>
+        <Popconfirm message="确定要退出登录吗？" @confirm="logout">
+          <template #trigger>
+            <a href="#" @click.prevent>退出登录</a>
+          </template>
+        </Popconfirm>
       </div>
       <div class="nav-links" v-else>
         <router-link to="/login">登录</router-link>
@@ -17,8 +21,11 @@
 </template>
 
 <script>
+import Popconfirm from './components/Popconfirm.vue'
+
 export default {
   name: 'App',
+  components: { Popconfirm },
   data() {
     return {
       isLoggedIn: false,

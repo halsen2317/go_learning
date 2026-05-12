@@ -20,9 +20,11 @@
                   | {{ formatDate(item.created_at) }}
                 </div>
               </div>
-              <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px;" @click="handleDelete(item)">
-                删除
-              </button>
+              <Popconfirm :message="'确定要删除单词 ' + item.word + ' 吗？'" @confirm="handleDelete(item)">
+                <template #trigger>
+                  <button class="btn btn-danger" style="padding: 4px 12px; font-size: 12px;">删除</button>
+                </template>
+              </Popconfirm>
             </div>
             <div class="word-meaning">
               <strong>释义：</strong>{{ item.meaning }}
@@ -44,9 +46,11 @@
 
 <script>
 import { listWords, deleteWord } from '../api/index.js'
+import Popconfirm from '../components/Popconfirm.vue'
 
 export default {
   name: 'WordList',
+  components: { Popconfirm },
   data() {
     return {
       words: [],
@@ -86,14 +90,13 @@ export default {
     },
 
     async handleDelete(item) {
-      if (!confirm(`确定要删除单词 "${item.word}" 吗？`)) return
       try {
         const res = await deleteWord(item.id)
         if (res.code === 0) {
           this.fetchWords()
         }
       } catch (e) {
-        alert('删除失败')
+        console.error('删除失败', e)
       }
     },
 
