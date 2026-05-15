@@ -70,7 +70,7 @@
 
 ### 3 项目简介
 
-本项目是一个**辅助英语学习的前后端分离 Web 应用**。用户注册登录后，输入英文单词并选择 AI 供应商（DeepSeek / 通义千问），后端调用对应 AI 接口生成精准的中文释义和 3 条例句。用户可将查询结果保存到个人单词本，支持分页浏览和软删除管理。
+本项目是一个**AI智能单词本的前后端分离 Web 应用**。用户注册登录后，输入英文单词并选择 AI 供应商（DeepSeek / 通义千问），后端调用对应 AI 接口生成精准的中文释义和 3 条例句。用户可将查询结果保存到个人单词本，支持分页浏览和软删除管理。
 
 #### 3.1 技术栈
 
@@ -81,10 +81,15 @@
 | 数据库 | MySQL 8.0（InnoDB, utf8mb4） |
 | AI | DeepSeek API + 通义千问 API（OpenAI 兼容协议） |
 | 部署 | Docker + Docker Compose + Nginx |
+| 配置管理 | godotenv |
 
 #### 3.2 系统架构
 
-本项目采用**三层架构**（前端展示层 – 后端业务层 – 数据持久层），并通过 **Docker Compose** 进行容器化编排。用户通过浏览器访问 **Nginx 统一入口**，Nginx 伺服前端静态页面，同时将 API 请求反向代理至 Go 后端。后端负责处理**业务逻辑、JWT 认证、调用第三方 AI 接口**，并与 MySQL 数据库交互。所有服务运行在同一个自定义 Docker 网络中，彼此通过**容器名**通信。
+本项目采用**三层架构**（前端展示层 – 后端业务层 – 数据持久层），并通过 **Docker Compose** 进行容器化编排。
+
+用户通过浏览器访问 **Nginx 统一入口**，Nginx 伺服前端静态页面，同时将 API 请求反向代理至 Go 后端。
+
+后端负责处理**业务逻辑、JWT 认证、调用第三方 AI 接口**，并与 MySQL 数据库交互。所有服务运行在同一个自定义 Docker 网络中，彼此通过**容器名**通信。
 
 <img src=".\assets\架构图.png" alt="架构图" style="zoom: 80%;" />
 
@@ -193,11 +198,11 @@ server {
 
 ##### 4.1.1 运行环境依赖（必须安装）
 
-| 依赖 | 版本要求 | 用途 | 安装方式 |
-|------|----------|------|----------|
-| Docker Desktop | >= 20.10 | 容器运行时，内含 Docker Compose | [docker.com](https://www.docker.com/products/docker-desktop/) 下载 |
-| Go（仅本地开发） | >= 1.23 | 本地编译运行后端 | [go.dev](https://go.dev/dl/) |
-| Node.js（仅本地开发） | >= 18 | 本地运行 Vite 前端开发服务器 | [nodejs.org](https://nodejs.org/) |
+| 依赖 | 版本要求 | 用途 |
+|------|----------|------|
+| Docker Desktop | >= 20.10 | 容器运行时，内含 Docker Compose |
+| Go（仅本地开发） | >= 1.23 | 本地编译运行后端 |
+| Node.js（仅本地开发） | >= 18 | 本地运行 Vite 前端开发服务器 |
 
 > **Docker 部署模式**（`docker-compose up -d --build`）：只需安装 Docker Desktop，Go / Node.js / MySQL 均在容器内提供。
 >
@@ -240,23 +245,11 @@ server {
 
 **配置管理方式**：项目使用 `godotenv`（`github.com/joho/godotenv`）加载 `.env` 文件。Docker 部署时，环境变量由 `docker-compose.yml` 的 `environment` 字段注入，覆盖 `.env` 中的值。
 
-#### 4.2 获取 AI API Key
+#### 4.2 获取并配置 AI API Key
 
 本项目需要至少一个 AI 供应商的 API Key，推荐使用 DeepSeek。
 
-**方式一：DeepSeek（推荐）**
-
-1. 访问 [platform.deepseek.com](https://platform.deepseek.com) 注册并登录
-2. 点击左侧「API Keys」→「创建 API Key」
-3. 复制生成的 Key（格式 `sk-xxxxxxxx`）
-
-**方式二：通义千问**
-
-1. 访问 [阿里云百炼平台](https://bailian.console.aliyun.com) 登录
-2. 进入「模型广场」→ 找到 `qwen-turbo` → 点击开通
-3. 右上角头像 →「API Key」→ 创建并复制
-
-#### 4.3 配置 API Key
+**配置 API Key：**
 
 编辑项目根目录下的 `docker-compose.yml`，`backend` 服务的 `environment` 部分：
 
@@ -272,7 +265,7 @@ backend:
 
 > 两个 Key 至少填一个即可，前端下拉框会出现已填 Key 的供应商。
 
-#### 4.4 启动项目（Docker 部署，生产模式）
+#### 4.3 启动项目（Docker 部署，生产模式）
 
 在项目根目录（`docker-gin/`）下，打开终端执行：
 
@@ -303,13 +296,9 @@ docker-compose up -d --build
 docker-compose ps
 ```
 
-三个服务 Status 均为 `Up`（或 `healthy`）即为成功：
+三个服务 Status 均为 `Running`（或 `healthy`）即为成功：
 
 ```
-NAME              STATUS
-word_db           healthy
-word_backend      Up
-word_frontend     Up
  ✔ backend                  Built                                                                                                     
  ✔ frontend                 Built                                                                                                     
  ✔ Container word_db        Healthy                                                                                                   
