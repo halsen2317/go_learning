@@ -86,7 +86,7 @@
 
 本项目采用**三层架构**（前端展示层 – 后端业务层 – 数据持久层），并通过 **Docker Compose** 进行容器化编排。用户通过浏览器访问 **Nginx 统一入口**，Nginx 伺服前端静态页面，同时将 API 请求反向代理至 Go 后端。后端负责处理**业务逻辑、JWT 认证、调用第三方 AI 接口**，并与 MySQL 数据库交互。所有服务运行在同一个自定义 Docker 网络中，彼此通过**容器名**通信。
 
-<img src=".\assests\架构图.png" alt="架构图" style="zoom: 80%;" />
+<img src=".\assets\架构图.png" alt="架构图" style="zoom: 80%;" />
 
 #### 3.3 跨域方案
 
@@ -189,96 +189,195 @@ server {
 
 #### 4.1 前置依赖
 
-| 依赖 | 版本要求 | 说明 |
-|------|----------|------|
-| Docker | >= 20.10 | 需包含 Docker Compose（或 `docker compose` 插件） |
-| Go | >= 1.23 |  |
-| Node.js | >= 18 |  |
+本项目依赖分为两类：**运行环境依赖**（必须安装）和**项目内嵌依赖**（由 Docker 镜像或包管理器自动拉取，无需手动安装）。
 
-#### 4.2 获取和配置API Key
+##### 4.1.1 运行环境依赖（必须安装）
 
-##### 4.2.1 获取API Key
+| 依赖 | 版本要求 | 用途 | 安装方式 |
+|------|----------|------|----------|
+| Docker Desktop | >= 20.10 | 容器运行时，内含 Docker Compose | [docker.com](https://www.docker.com/products/docker-desktop/) 下载 |
+| Go（仅本地开发） | >= 1.23 | 本地编译运行后端 | [go.dev](https://go.dev/dl/) |
+| Node.js（仅本地开发） | >= 18 | 本地运行 Vite 前端开发服务器 | [nodejs.org](https://nodejs.org/) |
 
-本项目需要至少一个 AI 供应商的 API Key：
+> **Docker 部署模式**（`docker-compose up -d --build`）：只需安装 Docker Desktop，Go / Node.js / MySQL 均在容器内提供。
+>
+> **本地开发模式**（`go run .` + `npm run dev`）：需要本机安装 Go 和 Node.js，MySQL 通过 `docker-compose up -d db` 单独启动。
+>
+> **验证安装**：`docker --version`、`docker compose version` 输出版本号即 Docker 就绪。
 
-**DeepSeek**
+##### 4.1.2 项目内嵌依赖（自动拉取，无需手动安装）
 
-1. 访问 [platform.deepseek.com](https://platform.deepseek.com) 注册账号
-2. 进入「API Keys」页面，点击「创建 API Key」
-3. 复制生成的 Key（格式：`sk-xxxxxxxx`）
+**后端 Go 依赖**（定义于 `backend/go.mod`，由 `go mod download` 自动安装）：
 
-**通义千问**
+| 包 | 版本 | 用途 |
+|----|------|------|
+| `github.com/gin-gonic/gin` | v1.12.0 | HTTP Web 框架，路由与中间件 |
+| `gorm.io/gorm` | v1.31.1 | ORM 框架，对象关系映射 |
+| `gorm.io/driver/mysql` | v1.6.0 | GORM 的 MySQL 驱动 |
+| `github.com/golang-jwt/jwt/v5` | v5.3.1 | JWT Token 签发与解析 |
+| `golang.org/x/crypto` | v0.51.0 | bcrypt 密码哈希 |
+| `github.com/joho/godotenv` | v1.5.1 | `.env` 环境变量文件加载 |
 
-1. 访问 [阿里云百炼平台](https://bailian.console.aliyun.com) 开通服务
-2. 进入「模型广场」→ 开通 `qwen-turbo` 模型
-3. 右上角「API Key」→ 创建并复制
+**前端依赖**（定义于 `frontend/package.json`，由 `npm install` 自动安装）：
 
-##### 4.2.2 配置API Key
+| 包 | 版本 | 用途 |
+|----|------|------|
+| `vue` | ^3.4.0 | 前端 UI 框架 |
+| `vue-router` | ^4.3.0 | SPA 路由 |
+| `axios` | ^1.6.0 | HTTP 请求客户端 |
+| `vite` | ^5.4.0 | 构建工具与开发服务器 |
+| `@vitejs/plugin-vue` | ^5.0.0 | Vite 的 Vue3 插件 |
 
-编辑项目根目录下的 `docker-compose.yml`，找到 `backend` 服务的 `environment` 部分：
+**Docker 基础镜像**（定义于 `Dockerfile`，构建时自动拉取）：
+
+| 镜像 | 用途 |
+|------|------|
+| `golang:1.25-alpine` | 后端编译环境 |
+| `alpine:3.19` | 后端运行环境 |
+| `node:18-alpine` | 前端构建环境 |
+| `nginx:alpine` | 前端 Web 服务器 + 反向代理 |
+| `mysql:8.0` | 关系型数据库（由 `docker-compose.yml` 直接指定） |
+
+**配置管理方式**：项目使用 `godotenv`（`github.com/joho/godotenv`）加载 `.env` 文件。Docker 部署时，环境变量由 `docker-compose.yml` 的 `environment` 字段注入，覆盖 `.env` 中的值。
+
+#### 4.2 获取 AI API Key
+
+本项目需要至少一个 AI 供应商的 API Key，推荐使用 DeepSeek。
+
+**方式一：DeepSeek（推荐）**
+
+1. 访问 [platform.deepseek.com](https://platform.deepseek.com) 注册并登录
+2. 点击左侧「API Keys」→「创建 API Key」
+3. 复制生成的 Key（格式 `sk-xxxxxxxx`）
+
+**方式二：通义千问**
+
+1. 访问 [阿里云百炼平台](https://bailian.console.aliyun.com) 登录
+2. 进入「模型广场」→ 找到 `qwen-turbo` → 点击开通
+3. 右上角头像 →「API Key」→ 创建并复制
+
+#### 4.3 配置 API Key
+
+编辑项目根目录下的 `docker-compose.yml`，`backend` 服务的 `environment` 部分：
 
 ```yaml
 backend:
   environment:
-    # 替换为你的真实 API Key
-    DEEPSEEK_API_KEY: sk-你的deepseek-key
-    QWEN_API_KEY: sk-你的千问-key       # 可选，只用 DeepSeek 可不填
+    DB_HOST: db
+    DB_PORT: 3306
+    # ... 其他配置不变 ...
+    DEEPSEEK_API_KEY: sk-你的deepseek-key   # ← 改为你的真实 Key
+    QWEN_API_KEY: sk-你的千问-key           # ← 改为你的真实 Key，仅用 DeepSeek 可留空
 ```
 
-> 如果只用 DeepSeek，千问 Key 留空即可；反之亦然。前端下拉框只会出现已配置的供应商。
+> 两个 Key 至少填一个即可，前端下拉框会出现已填 Key 的供应商。
 
-#### 4.3 一键启动命令
+#### 4.4 启动项目（Docker 部署，生产模式）
+
+在项目根目录（`docker-gin/`）下，打开终端执行：
 
 ```bash
-# 在项目根目录执行
 docker-compose up -d --build
 ```
 
-首次执行会自动：
-1. 拉取镜像 → 编译 Go 后端 → 编译 Vue 前端 → 构建 Nginx 镜像
-2. 启动 MySQL → 自动执行 `docs/init.sql` 建库建表
-3. 等待 MySQL 健康检查通过 → 启动后端 → 启动前端
+**命令说明**：
+- `--build`：根据 `backend/Dockerfile` 和 `frontend/Dockerfile` 重新构建镜像
+- `-d`：后台运行（detached mode），终端关闭后服务继续运行
 
-查看运行状态：
+**首次执行时会自动完成**：
+
+| 步骤 | 具体操作 | 耗时（首次） |
+|------|---------|-------------|
+| 1 | 拉取基础镜像（golang、node、alpine、nginx、mysql） | 约 1-2 分钟 |
+| 2 | 下载 Go 依赖 → 编译后端二进制文件 | 约 30 秒 |
+| 3 | 下载 npm 依赖 → Vite 构建前端静态文件 | 约 20 秒 |
+| 4 | 构建 Nginx 镜像（替换自定义 nginx.conf） | 约 5 秒 |
+| 5 | 启动 MySQL 容器→ 自动执行 `docs/init.sql` 建库建表 | 约 10 秒 |
+| 6 | 等待 MySQL 健康检查通过 → 启动后端 → 启动前端 | 约 20 秒 |
+
+> 第二次执行时，Docker 构建缓存生效，镜像构建部分（步骤 2-4）通常只需几秒。
+
+#### 4.5 验证启动结果
 
 ```bash
 docker-compose ps
 ```
 
-预期服务状态：
+三个服务 Status 均为 `Up`（或 `healthy`）即为成功：
 
 ```
-[+] Running 5/5
- ✔ backend                  Built
- ✔ frontend                 Built
- ✔ Container word_db        Healthy
- ✔ Container word_frontend  Started
- ✔ Container word_backend   Started
+NAME              STATUS
+word_db           healthy
+word_backend      Up
+word_frontend     Up
+ ✔ backend                  Built                                                                                                     
+ ✔ frontend                 Built                                                                                                     
+ ✔ Container word_db        Healthy                                                                                                   
+ ✔ Container word_backend   Running                                                                                                   
+ ✔ Container word_frontend  Running                                                                                                  
 ```
 
-#### 4.4 访问应用
+#### 4.6 访问应用
 
-启动成功后打开浏览器访问：
+浏览器打开：
 
 ```
-http://localhost:80
+http://localhost
 ```
 
-| 页面 | 路径 | 说明 |
-|------|------|------|
-| 登录页 | `/login` | 首次使用需先注册 |
+> 端口 80 是 HTTP 默认端口，浏览器会自动省略，写 `http://localhost:80` 效果相同。
+
+**首次使用流程**：
+
+1. 打开 `http://localhost` → 自动跳转登录页 `/login`
+2. 点击「注册」→ 输入用户名（全局唯一）和密码（至少 6 位）→ 提交
+3. 注册成功后跳回登录页 → 输入账号密码 → 登录
+4. 进入「单词查询」→ 输入英文单词（如 `abandon`）→ 选择 AI 供应商 → 点击「查询」
+5. 等待 AI 返回释义和 3 条例句 → 点击「保存到单词本」
+6. 切换到「我的单词本」→ 查看分页列表 → 可删除
+
+**各页面路由**：
+
+| 页面 | URL | 说明 |
+|------|-----|------|
+| 登录页 | `/login` | 输入用户名密码 |
 | 注册页 | `/register` | 用户名全局唯一，密码 >= 6 位 |
-| 单词查询 | `/query` | 输入单词 + 选择 AI → 查看释义 → 保存 |
-| 我的单词本 | `/words` | 3 列卡片 + 分页浏览 + 可删除 |
+| 单词查询 | `/query` | 核心功能：输入单词 + 选 AI → 查释义 → 保存 |
+| 我的单词本 | `/words` | 3 列卡片 + 底部分页器 |
 
-#### 4.5 停止与清理
+#### 4.7 停止与清理
 
 ```bash
-# 停止所有服务
+# 停止所有服务（保留数据库数据）
 docker-compose down
-# 停止并删除数据卷（会清空数据库数据）
+
+# 停止并删除数据库数据卷（下次启动将重新建表，数据清空）
 docker-compose down -v
 ```
+
+#### 4.8 本地开发模式（可选，不通过 Docker）
+
+如果需要修改代码并调试，可以只让数据库在 Docker 里跑，前后端在本机跑：
+
+```bash
+# 第一步：仅启动 MySQL
+docker-compose up -d db
+
+# 第二步：启动后端（新终端）
+cd backend
+# 修改 .env 中 DB_HOST=127.0.0.1（因为后端在本机，数据库端口映射到了本机 3306）
+go run .
+
+# 第三步：启动前端（新终端）
+cd frontend
+npm install    # 首次执行
+npm run dev    # 启动 Vite dev server，监听 localhost:3000
+
+# 访问 http://localhost:3000
+# Vite proxy 自动将 /api 请求代理到后端 8080 端口，无需额外配置
+```
+
+> 开发模式下，前端修改会自动热更新（HMR），后端修改需重启 `go run .`。
 
 ---
 

@@ -15,7 +15,7 @@
 
 ## 2 ER 关系
 
-<img src="..\assests\表关系.png" alt="表关系" style="zoom: 50%;" />
+<img src="..\assets\表关系.png" alt="表关系" style="zoom: 50%;" />
 
 **关系说明**：一个用户（`users`）可以拥有多条单词记录（`words`），通过 `words.user_id` 外键关联 `users.id`。删除用户时，其下所有单词记录级联删除（`ON DELETE CASCADE`）。
 
